@@ -4,12 +4,12 @@ import requests
 import json
 from chatbot import question_router, create_event
 
-# On chat start, welcome message
+
 @cl.on_chat_start
 async def start():
     await cl.Message(content="Welcome! How can I assist you today?").send()
 
-# On receiving a message
+
 @cl.on_message
 async def on_message(message: cl.Message):
     try:

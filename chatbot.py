@@ -19,28 +19,8 @@ llm = ChatGoogleGenerativeAI(model="gemini-pro", google_api_key=os.getenv("GOOGL
                              temperature=0.7, convert_system_message_to_human=True)
 
 persist_directory = 'ncc'
-# %%
-#1. Load the data
-# loader = WebBaseLoader(
-#     web_paths=("https://lilianweng.github.io/posts/2023-06-23-agent/",),
-#     bs_kwargs=dict(
-#         parse_only=bs4.SoupStrainer(
-#             class_=("post-content", "post-title", "post-header")
-#         )
-#     ),
-# )
-# docs = loader.load()
-# text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-# splits = text_splitter.split_documents(docs)
+#%%
 
-# %%
-#
-# persist_directory = 'docs/chroma'
-# embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001",google_api_key=os.getenv("GOOGLE_API_KEY"))
-# vectorstore = Chroma.from_documents(documents=splits, embedding=embeddings)
-# vectorstore.persist()
-
-# %%
 # Vectorstore
 persist_directory = 'docs/chroma'
 embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001", google_api_key=os.getenv("GOOGLE_API_KEY"))
@@ -241,10 +221,6 @@ prompt = PromptTemplate(
 )
 
 retrieval_grader = prompt | llm| JsonOutputParser()
-# question = "agent memory"
-# docs = retriever.invoke(question)
-# doc_txt = docs[1].page_content
-# print(retrieval_grader.invoke({"question": question, "document": docs}))
 
 
 # %%
@@ -281,16 +257,7 @@ def format_docs(docs):
 # Chain
 rag_chain = prompt | llm | StrOutputParser()
 
-# Run
-# question = "agent memory"
-# question = "hello, how do you do"
-# docs = retriever.invoke(question)
-# generation = rag_chain.invoke({"context": docs, "question": question})
-# print(generation)
-
 # %%
-
-
 
 
 
@@ -370,9 +337,7 @@ prompt = PromptTemplate(
 )
 
 question_router = prompt | llm | JsonOutputParser()
-# question = "hello"
-# question = "What did the patient have for breakfast and dinner on 2023-12-21?"
-# print(question_router.invoke({"question": question}))
+
 
 
 
@@ -454,7 +419,7 @@ def create_event(doc_email, client_email, client_name, start_time):
 
     event = {
     'summary': f'FundusAi Test meeting with {client_name}',
-    'location': 'Virtual', #might not need it
+    'location': 'Virtual', 
     'description': 'Testing the event creation function.',
     'start': {
         'dateTime': start_time, #start_time.strptime('%Y-%m-%dT%H:%M:%S'), #start_date.format in date and time
@@ -464,9 +429,6 @@ def create_event(doc_email, client_email, client_name, start_time):
         'dateTime': end_time.strftime('%Y-%m-%dT%H:%M:%S'),
         'timeZone': 'Europe/London',
     },
-    # 'recurrence': [
-    #     'RRULE:FREQ=DAILY;COUNT=2'
-    # ],
     'attendees': [
         {'email': doc_email},
         {'email': client_email},
@@ -477,8 +439,7 @@ def create_event(doc_email, client_email, client_name, start_time):
         {'method': 'email', 'minutes': 24 * 60},
         {'method': 'popup', 'minutes': 10},
         ],
-    },
-    #'id': f'{client_name}_FundusAi' 
+    }, 
     "conferenceData": {
     "createRequest": {
       "requestId": f"{now}", #to have a unique identifier
@@ -589,11 +550,8 @@ def grade_documents(state):
         if grade.lower() == "yes":
             print("---GRADE: DOCUMENT RELEVANT---")
             filtered_docs.append(d)
-        # Document not relevant
         else:
             print("---GRADE: DOCUMENT NOT RELEVANT---")
-            # We do not include the document in filtered_docs
-            # We set a flag to indicate that we want to run web search
             web_search = "Yes"
             continue
     return {"documents": filtered_docs, "question": question, "web_search": web_search}
@@ -720,17 +678,13 @@ def decide_to_generate(state):
     filtered_documents = state["documents"]
 
     if web_search == "Yes":
-        # All documents have been filtered check_relevance
-        # We will re-generate a new query
         print(
             "---DECISION: ALL DOCUMENTS ARE NOT RELEVANT TO QUESTION, INCLUDE WEB SEARCH---"
         )
         return "not relevant"
     else:
-        # We have relevant documents, so generate answer
         print("---DECISION: GENERATE---")
         return "generate"
-    #else - book
 
 ### Conditional edge
 
@@ -760,7 +714,6 @@ def grade_generation_v_documents_and_question(state):
     # Check hallucination
     if grade == "yes":
         print("---DECISION: GENERATION IS GROUNDED IN DOCUMENTS---")
-        # Check question-answering
         print("---GRADE GENERATION vs QUESTION---")
         score = answer_grader.invoke({"question": question, "generation": generation})
         grade = score["score"]
@@ -792,8 +745,6 @@ workflow.add_node("sql", sql)
 workflow.set_conditional_entry_point(
     route_question,
     {
-        # string - output of fucntion call 'route_question'
-        #string:node to call
         "booking": "booking",
         "vectorstore": "retrieve",
         "websearch": "websearch",
@@ -804,14 +755,12 @@ workflow.set_conditional_entry_point(
 workflow.add_edge("booking", END)
 workflow.add_edge("sql", END)
 workflow.add_edge("retrieve", "grade_documents")
-# workflow.add_edge("booking", "generate")
+
 
 workflow.add_conditional_edges(
     "grade_documents",
     decide_to_generate,
     {
-        # string - output of fucntion call 'decided_to_generate'
-        #string:node to call 
         "not relevant": "websearch", 
         "generate": "generate",
     },
@@ -840,9 +789,6 @@ print("App Loaded. . .")
 # response['generation']
 
 
-##############
+#%%
 # END OF WORKING WORKFLOW
-#############
-
-
-# %%
+#%%
