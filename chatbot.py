@@ -418,7 +418,7 @@ def create_event(doc_email, client_email, client_name, start_time):
     #end_time = start_time + timedelta(hours=1)
 
     event = {
-    'summary': f'FundusAi Test meeting with {client_name}',
+    'summary': f'Test meeting with {client_name}',
     'location': 'Virtual', 
     'description': 'Testing the event creation function.',
     'start': {
